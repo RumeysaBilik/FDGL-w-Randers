@@ -75,7 +75,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--n",      type=int, default=2000)
     p.add_argument("--k",      type=int, default=20, help="k-NN for the geodesic backbone")
-    p.add_argument("--neg",    type=int, default=10)
+    p.add_argument("--neg",    type=int, default=5)
     p.add_argument("--epochs", type=int, default=500)
     p.add_argument("--locate-epochs", type=int, default=500,
                     help="no-op -- locate step is now a single "
@@ -163,7 +163,7 @@ def main():
     p.add_argument("--fr-k", type=float, default=None,
                     help="natural edge length for --force-model fr_gravity. None "
                          "(default) uses the paper's own sqrt(1/n).")
-    p.add_argument("--neg-sampling", action="store_true",
+    p.add_argument("--neg-sampling", action=argparse.BooleanOptionalAction, default=True,
                     help="only has an "
                          "effect with --force-model umap (fr_gravity never used "
                          "negative sampling to begin with). Default OFF -- repulsion "
@@ -180,6 +180,8 @@ def main():
     p.add_argument("--quiet",  action="store_true")
     p.add_argument("--no-isumap-perturb", action="store_true",
                     help="disable IsUMap conformal distance rescaling in compute_dist_matrix (applies wherever randers_field=None). Default: perturbation ON.")
+    p.add_argument("--both-ends", action="store_true",
+                    help="exact gradient: each pair also moves its tail (default: head only)")
     args = p.parse_args()
 
     if not args.quiet:
@@ -219,6 +221,7 @@ def main():
                                normalize_drift_by_asymmetry=args.normalize,
                                force_model=args.force_model, fr_k=args.fr_k,
                                negative_sampling=args.neg_sampling,
+                               both_ends=args.both_ends,
                                B_fixed=not args.live_drift)
     Y, B = result["Y"], result["B"]
 

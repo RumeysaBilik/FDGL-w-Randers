@@ -204,7 +204,7 @@ def main():
     p.add_argument("--n", type=int, default=1500)
     p.add_argument("--k", type=int, default=20, help="geodesic backbone k-NN")
     p.add_argument("--emb-k", type=int, default=20)
-    p.add_argument("--neg", type=int, default=10)
+    p.add_argument("--neg", type=int, default=5)
     p.add_argument("--epochs", type=int, default=500)
     p.add_argument("--clip-delta", type=float, default=0.01)
     p.add_argument("--seed", type=int, default=0)

@@ -56,7 +56,7 @@ def main():
     p.add_argument("--k", type=int, default=20,
                     help="shared k: isumap's own D_asym (for deriving omega) AND "
                          "fdgl_pipeline's own k-NN backbone (locate/apply steps).")
-    p.add_argument("--neg", type=int, default=10)
+    p.add_argument("--neg", type=int, default=5)
     p.add_argument("--epochs", type=int, default=500)
     p.add_argument("--locate-epochs", type=int, default=500,
                     help="no-op -- kept for compat with fdgl_pipeline's signature.")
@@ -89,12 +89,14 @@ def main():
                     help="see fdgl_low_dim's scale_B_fixed_by_knn_distance docstring.")
     p.add_argument("--force-model", choices=["fr_gravity", "umap"], default="umap")
     p.add_argument("--fr-k", type=float, default=None)
-    p.add_argument("--neg-sampling", action="store_true")
+    p.add_argument("--neg-sampling", action=argparse.BooleanOptionalAction, default=True)
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--out", default="swiss_embedding_calculated")
     p.add_argument("--quiet", action="store_true")
     p.add_argument("--no-isumap-perturb", action="store_true",
                     help="disable IsUMap conformal distance rescaling in compute_dist_matrix (applies wherever randers_field=None). Default: perturbation ON.")
+    p.add_argument("--both-ends", action="store_true",
+                    help="exact gradient: each pair also moves its tail (default: head only)")
     args = p.parse_args()
     verbose = not args.quiet
 
@@ -161,6 +163,7 @@ def main():
                                normalize_drift_by_asymmetry=args.normalize,
                                force_model=args.force_model, fr_k=args.fr_k,
                                negative_sampling=args.neg_sampling,
+                               both_ends=args.both_ends,
                                B_fixed=not args.live_drift)
     Y, B = result["Y"], result["B"]
 

@@ -288,7 +288,7 @@ def fdgl_low_dim(
     use_drift: bool = True,
     clip_delta: float = 0.01,
     grad_clip: float = 4.0,
-    n_negative_samples: int = 10,
+    n_negative_samples: int = 5,
     B_fixed: np.ndarray = None,
     Y_init_override: np.ndarray = None,
     use_gravity: bool = False,
@@ -296,7 +296,7 @@ def fdgl_low_dim(
     gravity_strength: float = 1.0,
     gravity_neighbor_weight: bool = True,
     randers_attractive: bool = True,
-    randers_repulsive: bool = False,
+    randers_repulsive: bool = True,
     D_geo: np.ndarray = None,
     randers_gravity: bool = False,
     drift_magnitude_target: np.ndarray = None,
@@ -308,7 +308,8 @@ def fdgl_low_dim(
     verbose: bool = True,
     force_model: str = "umap",
     fr_k: float = None,
-    negative_sampling: bool = False,
+    negative_sampling: bool = True,
+    both_ends: bool = False,
 ) -> dict:
     """
     Part A:
@@ -329,9 +330,15 @@ def fdgl_low_dim(
         "natural edge length" k in the formula above. None uses
         sqrt(1/n); override to tune the attraction/repulsion balance.
 
-    negative_sampling : bool, default False. If True, repulsion is
+    negative_sampling : bool, default True. If True, repulsion is
         estimated from n_negative_samples random points per node per
-        epoch instead of the full dense sum 
+        epoch instead of the full dense sum
+
+    both_ends : bool, default False. If False, each pair (j,k) moves its
+        head j only (UMAP's sampling scheme). If True, the tail k is moved
+        too, by the opposite vector, i.e. the exact gradient of the loss:
+        F_j = sum_k c_jk g_jk - sum_m c_mj g_mj. Applies to the main force
+        (attraction/dense repulsion and sampled negatives).
 
     B_fixed : (n,d) array, or None. If given, b_i is frozen at this value
         for the whole run
@@ -356,7 +363,7 @@ def fdgl_low_dim(
 
     node_mass : (n,) per-node mass M[i] for gravity. None = uniform (1).
 
-    randers_attractive, randers_repulsive : bool, default True/False.
+    randers_attractive, randers_repulsive : bool, default True/True.
         Independent switches for whether the main force's attraction and
         repulsion terms are evaluated at the Randers-perturbed (rho_r,
         g_r) or plain Euclidean (rho_e, g_e) pair.
@@ -567,6 +574,9 @@ def fdgl_low_dim(
                 np.fill_diagonal(force[:, :, dd], 0.0)
 
         step = force.sum(axis=1)                              # (n,d) net force on y_i
+        if both_ends:
+            # exact gradient: pair (j,k) also moves its tail k by -force[j,k]
+            step = step - force.sum(axis=0)
 
         # True stochastic negative sampling: draws n_negative_samples
         # random points per node, fresh every epoch, additive to `step`.
@@ -591,11 +601,16 @@ def fdgl_low_dim(
             if force_model == "umap":
                 rho2b_neg = rho_neg ** (2 * b_param)
                 rep_coeff_neg = (2 * b_param * rho_neg) / ((eps + rho_neg ** 2) * (1.0 + a * rho2b_neg))
-                step = step - (rep_coeff_neg[:, :, np.newaxis] * g_neg).sum(axis=1)
+                neg_vec = rep_coeff_neg[:, :, np.newaxis] * g_neg
+                step = step - neg_vec.sum(axis=1)
             else:  # force_model == "fr_gravity"
                 rep_coeff_neg_fr = (k_nat * k_nat) / (eps + rho_neg ** 2)
                 fr_neg_scale = (n - 1) / n_negative_samples
-                step = step - fr_neg_scale * (rep_coeff_neg_fr[:, :, np.newaxis] * g_neg).sum(axis=1)
+                neg_vec = fr_neg_scale * (rep_coeff_neg_fr[:, :, np.newaxis] * g_neg)
+                step = step - neg_vec.sum(axis=1)
+            if both_ends:
+                # the sampled node m is the tail of pair (i,m): it receives +neg_vec
+                np.add.at(step, neg_idx.ravel(), neg_vec.reshape(-1, neg_vec.shape[-1]))
 
         # Per-node gravity -- separate additive force pulling y_i toward
         # xi_i = y_i + b_i, i.e. gamma * M[i] * b_i. 

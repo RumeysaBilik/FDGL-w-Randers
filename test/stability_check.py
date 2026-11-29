@@ -62,7 +62,7 @@ def main():
     p.add_argument("--n-full", type=int, default=2000)
     p.add_argument("--sub-sizes", type=int, nargs="+", default=[100, 300, 600, 1000, 1500])
     p.add_argument("--k", type=int, default=20, help="k-NN for the geodesic backbone")
-    p.add_argument("--neg", type=int, default=10)
+    p.add_argument("--neg", type=int, default=5)
     p.add_argument("--epochs", type=int, default=500)
     p.add_argument("--locate-epochs", type=int, default=500)
     p.add_argument("--ramp", action="store_true",

@@ -62,7 +62,7 @@ def main():
     p.add_argument("--k", type=int, default=20,
                     help="shared k: both the D_asym build (compute_dist_matrix) and "
                          "fdgl_low_dim's own k-NN backbone.")
-    p.add_argument("--neg", type=int, default=10)
+    p.add_argument("--neg", type=int, default=5)
     p.add_argument("--epochs", type=int, default=500)
     p.add_argument("--clip-delta", type=float, default=0.01,
                     help="used by fdgl_low_dim's live compute_drift every epoch to cap ||b_i||.")
@@ -90,7 +90,7 @@ def main():
     p.add_argument("--fr-k", type=float, default=None,
                     help="natural edge-length constant for force_model=fr_gravity "
                          "(default None -> 1/sqrt(n)). Ignored for force_model=umap.")
-    p.add_argument("--neg-sampling", action="store_true",
+    p.add_argument("--neg-sampling", action=argparse.BooleanOptionalAction, default=True,
                     help="use TRUE stochastic negative sampling for repulsion instead of the "
                          "dense/exact sum.")
     p.add_argument("--sphere-view", action="store_true",
@@ -107,6 +107,8 @@ def main():
                          "run (B_fixed). Default: B is recomputed every epoch from the current Y.")
     p.add_argument("--no-isumap-perturb", action="store_true",
                     help="disable IsUMap conformal distance rescaling in compute_dist_matrix (applies wherever randers_field=None). Default: perturbation ON.")
+    p.add_argument("--both-ends", action="store_true",
+                    help="exact gradient: each pair also moves its tail (default: head only)")
     args = p.parse_args()
     verbose = not args.quiet
 
@@ -179,7 +181,7 @@ def main():
                            ramp=args.ramp, snapshot_every=args.snapshot_every,
                            clip_delta=args.clip_delta, seed=args.seed, verbose=verbose,
                            force_model=args.force_model, fr_k=args.fr_k,
-                           negative_sampling=args.neg_sampling)
+                           negative_sampling=args.neg_sampling, both_ends=args.both_ends)
     Y, B = result["Y"], result["B"]
 
     rho_final = reconstruct_rho(Y, B)

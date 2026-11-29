@@ -33,15 +33,15 @@ from randers_fdgl import (fdgl_low_dim, classical_mds, _compute_N, compute_drift
 from randers_bridge import compute_dist_matrix, asymmetry_score, reconstruct_rho
 
 
-def fdgl_pipeline_lowdim_B(X, omega, k=15, emb_k=20, neg=10,
+def fdgl_pipeline_lowdim_B(X, omega, k=15, emb_k=20, neg=5,
                            epochs=500, clip_delta=0.01, use_gravity=False,
                            gravity_strength=1.0, gravity_neighbor_weight=True,
                            use_virtual_neighbor=False, proj_dim=2, adjacency="knn",
                            snapshot_every=None, ramp=False, seed=0, verbose=True,
                            normalize_drift_by_asymmetry=False,
-                           force_model="umap", fr_k=None, negative_sampling=False,
+                           force_model="umap", fr_k=None, negative_sampling=True,
                            isumap_perturb=True,
-                           randers_attractive=True, randers_repulsive=False,
+                           randers_attractive=True, randers_repulsive=True, both_ends=False,
                            B_fixed=False, symmetrize_init=True):
     """
     Same arguments as randers_bridge.fdgl_pipeline, minus locate_epochs and
@@ -108,7 +108,7 @@ def fdgl_pipeline_lowdim_B(X, omega, k=15, emb_k=20, neg=10,
                        force_model=force_model, fr_k=fr_k,
                        negative_sampling=negative_sampling,
                        D_geo=D_geo, randers_attractive=randers_attractive,
-                       randers_repulsive=randers_repulsive)
+                       randers_repulsive=randers_repulsive, both_ends=both_ends)
     Y, B = out["Y"], out["B"]
 
     rho_final = reconstruct_rho(Y, B)

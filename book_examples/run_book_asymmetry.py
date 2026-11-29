@@ -100,7 +100,7 @@ def main():
                     help="shared k for the ambient D_asym's own knn (drift "
                          "derivation) and fdgl_pipeline's own k-NN backbone. "
                          "Default: min(8, n-2).")
-    p.add_argument("--neg", type=int, default=10)
+    p.add_argument("--neg", type=int, default=5)
     p.add_argument("--epochs", type=int, default=300)
     p.add_argument("--clip-delta", type=float, default=0.01)
     p.add_argument("--adjacency", choices=["threshold", "knn"], default="knn")

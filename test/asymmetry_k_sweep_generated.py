@@ -90,7 +90,7 @@ def _alignment(per_node_initial, per_node_final):
 
 
 def sweep_asymmetry_vs_k(X, omega, k_values, adjacency, epochs, neg, seed, verbose=True,
-                          force_model="umap", fr_k=None, negative_sampling=False):
+                          force_model="umap", fr_k=None, negative_sampling=True):
     """
     For each k in k_values, runs the FULL located-drift pipeline
     (fdgl_pipeline, apply_step=True -- real force-directed training,
@@ -124,7 +124,7 @@ def sweep_asymmetry_vs_k(X, omega, k_values, adjacency, epochs, neg, seed, verbo
 
 
 def per_node_preservation(X, omega, k, adjacency, epochs, neg, seed, min_initial=1e-3,
-                           force_model="umap", fr_k=None, negative_sampling=False):
+                           force_model="umap", fr_k=None, negative_sampling=True):
     """
     [OURS 2026-09-01] --mode distribution's core computation: ONE
     fdgl_pipeline call at a single k, then a per-node "% of target
@@ -200,7 +200,7 @@ def main():
                     help="training epochs for each fdgl_pipeline call -- --mode sweep "
                          "trains once PER k (n_k_values total runs); --mode distribution "
                          "trains once, total.")
-    p.add_argument("--neg", type=int, default=10)
+    p.add_argument("--neg", type=int, default=5)
     p.add_argument("--force-model", choices=["fr_gravity", "umap"], default="umap",
                     help="attraction/repulsion law passed to "
                          "fdgl_pipeline/fdgl_low_dim -- 'fr_gravity' (default) = "
@@ -210,7 +210,7 @@ def main():
     p.add_argument("--fr-k", type=float, default=None,
                     help="natural edge-length constant for force_model="
                          "fr_gravity (default None -> 1/sqrt(n)). Ignored for force_model=umap.")
-    p.add_argument("--neg-sampling", action="store_true",
+    p.add_argument("--neg-sampling", action=argparse.BooleanOptionalAction, default=True,
                     help="use TRUE stochastic negative sampling for repulsion "
                          "instead of the dense/exact sum.")
     p.add_argument("--seed", type=int, default=42)
